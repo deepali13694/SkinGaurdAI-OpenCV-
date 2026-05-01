@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkinGuard AI | Analyze</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2316d3c5'/%3E%3Cpath d='M20 34c0-7 5-12 12-12s12 5 12 12' stroke='%23061a22' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23061a22'/%3E%3C/svg%3E" />
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+    :root { --bg:#070d1a; --bg2:#0f2140; --text:#e7f5ff; --muted:#9eb8cc; --pri:#2cd7ce; --accent:#79a4ff; --warn:#ffd16f; --danger:#ff8f8f; --glass:rgba(12,22,41,.66); --line:rgba(231,245,255,.15); }
+    * { box-sizing: border-box; } html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: Inter, sans-serif; color: var(--text); min-height: 100vh; background: radial-gradient(circle at 20% 15%, #1c4771 0, transparent 35%), radial-gradient(circle at 80% 10%, #1f5b64 0, transparent 40%), linear-gradient(140deg, #060b16, #0b1630 45%, #132a4c); }
+    #bgCanvas { position: fixed; inset: 0; z-index: -1; opacity: .5; }
+    .shell { width: min(1160px, calc(100vw - 2rem)); margin: 0 auto; }
+    header { position: sticky; top: 14px; z-index: 1000; margin-top: 14px; padding: .8rem 1rem; border-radius: 14px; border: 1px solid var(--line); backdrop-filter: blur(14px); background: rgba(8,17,30,.7); display:flex; align-items:center; justify-content:space-between; }
+    .brand { color:#fff; text-decoration:none; font-weight: 800; font-size:1.16rem; letter-spacing:.02em; }
+    nav ul { list-style:none; margin:0; padding:0; display:flex; gap:.5rem; }
+    nav a { color:#dff4ff; text-decoration:none; font-weight:600; font-size:.93rem; padding:.5rem .8rem; border-radius:999px; transition:.2s ease; }
+    nav a:hover { background: rgba(44,215,206,.15); transform: translateY(-1px); }
+    .hamburger { display:none; flex-direction:column; gap:4px; cursor:pointer; } .hamburger div { width:24px; height:2px; background:#fff; }
+    .hero { text-align:center; margin-top:2rem; padding:2.1rem 1rem .8rem; animation:fadeSlide .5s ease; }
+    .hero h1 { margin:0 0 .65rem; font-size:clamp(1.9rem,4vw,3rem); }
+    .hero p { margin:0 auto 1.2rem; max-width:620px; color:var(--muted); }
+    .hero .cta { display:inline-block; text-decoration:none; color:#07272d; font-weight:700; padding:.72rem 1.2rem; border-radius:999px; background:linear-gradient(90deg,var(--pri),var(--accent)); }
+    .notice { text-align:center; color:#fff3d3; background:rgba(255,209,111,.12); border:1px solid rgba(255,209,111,.32); border-radius:999px; padding:.5rem .9rem; font-size:.9rem; margin-bottom:1rem; }
+    .grid { display:grid; grid-template-columns:1fr; gap:1rem; margin-bottom:1.8rem; }
+    .card { background:var(--glass); border:1px solid var(--line); border-radius:16px; padding:1rem; box-shadow:0 14px 36px rgba(0,0,0,.35); }
+    .section-title { margin:0 0 .3rem; font-size:1.05rem; } .section-sub { margin:0 0 .95rem; color:var(--muted); font-size:.9rem; }
+    .upload-card { border:2px dashed rgba(44,215,206,.45); border-radius:14px; padding:1rem; background:rgba(11,22,38,.65); transition:.2s ease; }
+    .upload-card.drag-over { border-color:var(--warn); transform:translateY(-2px); }
+    .file-input-hidden { display:none; }
+    .file-picker-btn { display:inline-flex; align-items:center; justify-content:center; min-height:46px; width:100%; border-radius:11px; font-weight:700; color:#052329; background:linear-gradient(90deg,var(--pri),#86f2ea); cursor:pointer; }
+    .upload-hint { margin:.6rem 0 0; color:var(--muted); font-size:.86rem; }
+    .selected-file { margin:.7rem 0 0; font-size:.89rem; } .selected-file.error { color:var(--danger); }
+    .preview-wrapper { display:none; margin-top:.75rem; overflow:hidden; border-radius:11px; border:1px solid var(--line); }
+    .preview-wrapper img { width:100%; max-height:260px; object-fit:cover; display:block; }
+    .field-group { position:relative; margin-top:.85rem; }
+    .field-group input { width:100%; padding:1rem .85rem .55rem; border-radius:11px; border:1px solid var(--line); background:rgba(231,245,255,.05); color:#fff; font:inherit; }
+    .field-group label { position:absolute; left:.85rem; top:.72rem; color:#99c0d8; font-size:.85rem; pointer-events:none; transition:.18s ease; }
+    .field-group input:focus { outline:none; border-color:var(--pri); box-shadow:0 0 0 3px rgba(44,215,206,.17); }
+    .field-group input:focus + label, .field-group input:not(:placeholder-shown) + label { transform:translateY(-.44rem); font-size:.72rem; color:#caecff; }
+    .primary-btn, .ghost-btn { min-height:46px; border:none; border-radius:11px; font-weight:700; cursor:pointer; transition:.2s ease; }
+    .primary-btn { width:100%; background:linear-gradient(90deg,var(--warn),#ffb47b); color:#1a2031; margin-top:.85rem; }
+    .primary-btn:hover { transform:translateY(-1px); } .primary-btn:disabled { opacity:.72; cursor:not-allowed; }
+    .ghost-btn { background:rgba(231,245,255,.12); color:#e4f7ff; }
+    #loading { display:none; text-align:center; margin-top:.8rem; color:#cce6f8; } #loading .spinner { width:34px; height:34px; margin:.4rem auto 0; border:4px solid rgba(255,255,255,.2); border-top-color:#fff; border-radius:50%; animation:spin .82s linear infinite; }
+    #result { display:none; margin-top:1rem; animation:fadeSlide .4s ease; }
+    .result-head { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem; margin-bottom:.7rem; }
+    #diseaseName { margin:0; font-size:clamp(1.1rem,2.2vw,1.45rem); } #diseaseName strong { color:var(--warn); }
+    .pill { border-radius:999px; border:1px solid rgba(121,164,255,.35); background:rgba(121,164,255,.15); color:#dcebff; padding:.32rem .7rem; font-size:.82rem; }
+    #uploadedImage { width:min(100%,360px); max-height:280px; object-fit:cover; border:1px solid var(--line); border-radius:11px; display:none; margin-bottom:.7rem; }
+    .result-grid { display:grid; grid-template-columns:1fr; gap:.7rem; }
+    .info { border:1px solid rgba(231,245,255,.12); background:rgba(8,18,33,.62); border-radius:11px; padding:.85rem; }
+    .info h3 { margin:0 0 .42rem; color:var(--pri); font-size:.95rem; } .info p,.info ul { margin:0; color:#d8ecff; font-size:.91rem; } .info ul { padding-left:1rem; }
+    .questionnaire-modal { position:fixed; inset:0; z-index:1200; display:none; align-items:center; justify-content:center; padding:1rem; background:rgba(2,8,17,.74); backdrop-filter:blur(10px); }
+    .questionnaire-modal.open { display:flex; }
+    .questionnaire-card { width:min(720px,100%); border-radius:16px; border:1px solid var(--line); background:#0e1d34; overflow:hidden; box-shadow:0 20px 45px rgba(0,0,0,.45); }
+    .questionnaire-head,.questionnaire-body,.questionnaire-actions { padding:1rem; } .questionnaire-head { border-bottom:1px solid var(--line); } .questionnaire-title { margin:0; font-size:1.03rem; } .questionnaire-subtitle { margin:.3rem 0 .6rem; color:var(--muted); font-size:.88rem; }
+    .step-progress { height:7px; border-radius:999px; overflow:hidden; background:rgba(255,255,255,.1); } .step-progress-fill { width:25%; height:100%; background:linear-gradient(90deg,var(--pri),var(--warn)); transition:width .2s ease; }
+    .step-pane { display:none; } .step-pane.active { display:block; } .step-q { margin:0 0 .65rem; font-weight:600; }
+    .option-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }
+    .option-item { border:1px solid var(--line); border-radius:9px; background:rgba(255,255,255,.03); padding:.62rem; font-size:.89rem; } .option-item input { accent-color:var(--pri); }
+    .symptom-box { width:100%; min-height:100px; border:1px solid var(--line); border-radius:9px; background:rgba(255,255,255,.03); color:#fff; font:inherit; padding:.7rem; }
+    .unknown-check { margin-top:.55rem; display:inline-flex; gap:.4rem; align-items:center; font-size:.87rem; color:#c3ddf0; }
+    .questionnaire-error { color:var(--danger); min-height:18px; margin-top:.58rem; font-size:.85rem; }
+    .questionnaire-actions { border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:.55rem; }
+    .questionnaire-actions .primary-btn, .questionnaire-actions .ghost-btn { width:auto; padding:0 .9rem; margin-top:0; } .questionnaire-actions .primary-btn { background:linear-gradient(90deg,var(--pri),var(--warn)); }
+    .toast-wrap { position:fixed; top:86px; right:14px; z-index:1500; display:grid; gap:.5rem; }
+    .toast { min-width:230px; max-width:360px; border-radius:10px; border:1px solid var(--line); background:rgba(6,19,36,.92); color:#f1fbff; padding:.68rem .85rem; animation:fadeSlide .25s ease; }
+    .toast.success { border-color:rgba(44,215,206,.55); } .toast.error { border-color:rgba(255,143,143,.62); }
+    footer { text-align:center; font-size:.85rem; color:#98bdd5; margin: .4rem 0 1.2rem; }
+    @keyframes spin { to { transform: rotate(360deg);} } @keyframes fadeSlide { from { opacity:0; transform:translateY(10px);} to { opacity:1; transform:translateY(0);} }
+    @media (min-width: 900px) { .grid { grid-template-columns:1fr 1fr; } .result-grid { grid-template-columns:1fr 1fr; } .info.full { grid-column: span 2; } }
+    @media (max-width: 820px) { .hamburger { display:flex; } nav ul { display:none; position:absolute; top:3.5rem; right:.8rem; flex-direction:column; min-width:170px; border-radius:10px; border:1px solid var(--line); background:#0c1c33; padding:.42rem; } nav ul.active { display:flex; } .option-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <div class="toast-wrap" id="toastWrap"></div>
+  <div class="shell">
+    <header>
+      <a class="brand" href="/">SkinGuard AI</a>
+      <nav>
+        <div class="hamburger" onclick="toggleMenu()"><div></div><div></div><div></div></div>
+        <ul><li><a href="/">Analyze</a></li><li><a href="/location">Find Doctors</a></li><li><a href="/contact">Contact</a></li></ul>
+      </nav>
+    </header>
+    <section class="hero" id="analyze">
+      <h1>AI-Powered Skin Disease Detection</h1>
+      <p>Upload an image and get instant analysis with practical guidance in seconds.</p>
+      <a class="cta" href="#analyzePanel">Analyze Now</a>
+    </section>
+    <div class="notice">AI predictions can be incorrect. Always consult a dermatologist for accurate diagnosis.</div>
+    <section id="analyzePanel" class="grid">
+      <div class="card">
+        <h2 class="section-title">Image Upload</h2>
+        <p class="section-sub">Drag and drop your image or choose from camera/gallery.</p>
+        <div class="upload-card" id="uploadCard">
+          <input type="file" id="fileInput" class="file-input-hidden" accept="image/*" capture="environment" />
+          <label class="file-picker-btn" for="fileInput">Choose File or Open Camera</label>
+          <p class="upload-hint">Supports JPG, PNG, WEBP up to 10 MB.</p>
+          <p id="selectedFileText" class="selected-file">No image selected yet.</p>
+          <div id="previewWrapper" class="preview-wrapper"><img id="previewImage" alt="Selected preview" /></div>
+        </div>
+        <div class="field-group">
+          <input type="tel" name="phone" placeholder=" " pattern="[+][0-9]{10,15}" title="Please enter a valid phone number with country code (e.g., +919876543210)" />
+          <label>Phone (optional, for SMS result)</label>
+        </div>
+        <button id="analyzeBtn" class="primary-btn" onclick="predictDisease()">Analyze Image</button>
+        <div id="loading"><p>Analyzing image, please wait...</p><div class="spinner"></div></div>
+      </div>
+      <div class="card" id="result">
+        <div class="result-head"><h2 id="diseaseName"><strong>Disease:</strong> <span>Pending</span></h2><span class="pill">AI Report</span></div>
+        <img id="uploadedImage" src="" alt="Uploaded skin sample" />
+        <div class="result-grid">
+          <div class="info full"><h3>Overview</h3><p id="resultSummary"></p></div>
+          <div class="info"><h3>Possible Cause</h3><p id="resultCause"></p></div>
+          <div class="info"><h3>When To Visit Dermatologist</h3><p id="visitDoctorText"></p></div>
+          <div class="info"><h3>Prevention Tips</h3><ul id="preventionList"></ul></div>
+          <div class="info"><h3>Self Care</h3><ul id="selfCareList"></ul></div>
+          <div class="info full"><h3>What To Avoid</h3><ul id="avoidList"></ul></div>
+        </div>
+      </div>
+    </section>
+    <footer>SkinGuard AI - AI-powered dermatology assistant</footer>
+  </div>
+  <div id="questionnaireModal" class="questionnaire-modal" aria-hidden="true">
+    <div class="questionnaire-card" role="dialog" aria-modal="true" aria-labelledby="questionnaireTitle">
+      <div class="questionnaire-head"><h3 id="questionnaireTitle" class="questionnaire-title">Quick Dermatology Questions</h3><p class="questionnaire-subtitle">These inputs help improve the final AI guidance quality.</p><div class="step-progress"><div id="stepProgressFill" class="step-progress-fill"></div></div></div>
+      <div class="questionnaire-body">
+        <div class="step-pane active" data-step="1"><p class="step-q">1. From when has this skin issue started?</p><div class="option-grid"><label class="option-item"><input type="radio" name="started_when" value="Within last 1 week" /> Within last 1 week</label><label class="option-item"><input type="radio" name="started_when" value="1 to 4 weeks ago" /> 1 to 4 weeks ago</label><label class="option-item"><input type="radio" name="started_when" value="1 to 6 months ago" /> 1 to 6 months ago</label><label class="option-item"><input type="radio" name="started_when" value="More than 6 months" /> More than 6 months</label><label class="option-item"><input type="radio" name="started_when" value="I do not know" /> I do not know</label></div></div>
+        <div class="step-pane" data-step="2"><p class="step-q">2. Do you notice any trigger or pattern?</p><div class="option-grid"><label class="option-item"><input type="radio" name="possible_triggers" value="After heat or sweating" /> After heat or sweating</label><label class="option-item"><input type="radio" name="possible_triggers" value="After new soap/cosmetic" /> After new soap/cosmetic</label><label class="option-item"><input type="radio" name="possible_triggers" value="After food or medicine" /> After food or medicine</label><label class="option-item"><input type="radio" name="possible_triggers" value="No clear trigger" /> No clear trigger</label><label class="option-item"><input type="radio" name="possible_triggers" value="I do not know" /> I do not know</label></div></div>
+        <div class="step-pane" data-step="3"><p class="step-q">3. Do you know what might be causing it?</p><div class="option-grid"><label class="option-item"><input type="radio" name="known_causes" value="Possible allergy" /> Possible allergy</label><label class="option-item"><input type="radio" name="known_causes" value="Possible infection" /> Possible infection</label><label class="option-item"><input type="radio" name="known_causes" value="Family history of similar issue" /> Family history of similar issue</label><label class="option-item"><input type="radio" name="known_causes" value="No known cause" /> No known cause</label><label class="option-item"><input type="radio" name="known_causes" value="I do not know" /> I do not know</label></div></div>
+        <div class="step-pane" data-step="4"><p class="step-q">4. Describe the problem in your own words.</p><textarea id="symptomText" class="symptom-box" placeholder="Example: Itching on left arm for 2 weeks, becomes red after sweating."></textarea><label class="unknown-check"><input type="checkbox" id="symptomUnknown" /> I do not know / unable to describe</label></div>
+        <p id="questionnaireError" class="questionnaire-error"></p>
+      </div>
+      <div class="questionnaire-actions"><button id="questionnaireCancel" type="button" class="ghost-btn">Cancel</button><button id="questionnaireBack" type="button" class="ghost-btn">Back</button><button id="questionnaireNext" type="button" class="primary-btn">Next</button></div>
+    </div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const MAX_FILE_SIZE_MB = 10; let currentPreviewUrl = null; let currentStep = 1; const TOTAL_STEPS = 4; let questionnaireResolve = null; let questionnaireReject = null;
+    function toggleMenu() { document.querySelector("nav ul").classList.toggle("active"); }
+    function showToast(message, type = "info") { const t = document.createElement("div"); t.className = `toast ${type}`; t.textContent = message; document.getElementById("toastWrap").appendChild(t); setTimeout(() => t.remove(), 4600); }
+    function updateSelectedFileText(message, isError = false) { const n = document.getElementById("selectedFileText"); n.textContent = message; n.classList.toggle("error", isError); }
+    function clearPreview() { const wrap = document.getElementById("previewWrapper"); const img = document.getElementById("previewImage"); wrap.style.display = "none"; img.removeAttribute("src"); if (currentPreviewUrl) { URL.revokeObjectURL(currentPreviewUrl); currentPreviewUrl = null; } }
+    function showPreview(file) { clearPreview(); currentPreviewUrl = URL.createObjectURL(file); document.getElementById("previewImage").src = currentPreviewUrl; document.getElementById("previewWrapper").style.display = "block"; }
+    function validateAndSetFile(file) { const fi = document.getElementById("fileInput"); if (!file) { updateSelectedFileText("No image selected yet."); clearPreview(); return false; } if (!file.type.startsWith("image/")) { fi.value = ""; updateSelectedFileText("Please select a valid image file.", true); clearPreview(); return false; } if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) { fi.value = ""; updateSelectedFileText("Image is too large. Please choose a file under 10 MB.", true); clearPreview(); return false; } updateSelectedFileText(`Selected: ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`); showPreview(file); return true; }
+    function setupFileUploadEnhancements() { const card = document.getElementById("uploadCard"); const fi = document.getElementById("fileInput"); fi.addEventListener("change", () => validateAndSetFile(fi.files[0])); card.addEventListener("dragover", (e) => { e.preventDefault(); card.classList.add("drag-over"); }); card.addEventListener("dragleave", () => card.classList.remove("drag-over")); card.addEventListener("drop", (e) => { e.preventDefault(); card.classList.remove("drag-over"); const f = e.dataTransfer.files[0]; if (!validateAndSetFile(f)) return; const dt = new DataTransfer(); dt.items.add(f); fi.files = dt.files; }); }
+    function setLoadingState(v) { const btn = document.getElementById("analyzeBtn"); btn.disabled = v; btn.textContent = v ? "Analyzing..." : "Analyze Image"; }
+    function renderList(id, items, fallback) { const el = document.getElementById(id); el.innerHTML = ""; (Array.isArray(items) && items.length ? items : [fallback]).forEach((item) => { const li = document.createElement("li"); li.textContent = item; el.appendChild(li); }); }
+    function getSelectedRadioValue(name) { const s = document.querySelector(`input[name="${name}"]:checked`); return s ? s.value : ""; }
+    function setQuestionnaireError(m = "") { document.getElementById("questionnaireError").textContent = m; }
+    function updateQuestionnaireStepUI() { document.querySelectorAll(".step-pane").forEach((p) => p.classList.toggle("active", Number(p.getAttribute("data-step")) === currentStep)); document.getElementById("stepProgressFill").style.width = `${(currentStep / TOTAL_STEPS) * 100}%`; document.getElementById("questionnaireBack").style.visibility = currentStep === 1 ? "hidden" : "visible"; document.getElementById("questionnaireNext").textContent = currentStep === TOTAL_STEPS ? "Submit Answers" : "Next"; }
+    function validateCurrentStep() { if (currentStep === 1) return !!getSelectedRadioValue("started_when"); if (currentStep === 2) return !!getSelectedRadioValue("possible_triggers"); if (currentStep === 3) return !!getSelectedRadioValue("known_causes"); const su = document.getElementById("symptomUnknown").checked; const st = document.getElementById("symptomText").value.trim(); return su || st.length > 0; }
+    function collectQuestionnaireAnswers() { const su = document.getElementById("symptomUnknown").checked; const st = document.getElementById("symptomText").value.trim(); return { started_when: getSelectedRadioValue("started_when") || "I do not know", possible_triggers: getSelectedRadioValue("possible_triggers") || "I do not know", known_causes: getSelectedRadioValue("known_causes") || "I do not know", symptoms: su ? "I do not know" : st || "I do not know" }; }
+    function openQuestionnaireModal() { return new Promise((resolve, reject) => { questionnaireResolve = resolve; questionnaireReject = reject; currentStep = 1; setQuestionnaireError(""); const m = document.getElementById("questionnaireModal"); m.classList.add("open"); m.setAttribute("aria-hidden", "false"); updateQuestionnaireStepUI(); }); }
+    function closeQuestionnaireModal() { const m = document.getElementById("questionnaireModal"); m.classList.remove("open"); m.setAttribute("aria-hidden", "true"); }
+    function setupQuestionnaireModal() { document.getElementById("questionnaireCancel").addEventListener("click", () => { closeQuestionnaireModal(); if (questionnaireReject) questionnaireReject(new Error("Questionnaire cancelled")); }); document.getElementById("questionnaireBack").addEventListener("click", () => { setQuestionnaireError(""); if (currentStep > 1) { currentStep -= 1; updateQuestionnaireStepUI(); } }); document.getElementById("questionnaireNext").addEventListener("click", () => { if (!validateCurrentStep()) { setQuestionnaireError("Please answer this step or choose I do not know."); return; } setQuestionnaireError(""); if (currentStep < TOTAL_STEPS) { currentStep += 1; updateQuestionnaireStepUI(); return; } const a = collectQuestionnaireAnswers(); closeQuestionnaireModal(); if (questionnaireResolve) questionnaireResolve(a); }); }
+    async function predictDisease() { const fi = document.getElementById("fileInput"); const file = fi.files[0]; const phoneNumber = document.querySelector("input[name='phone']").value.trim(); if (!file) { showToast("Please upload an image first.", "error"); return; } let questionnaireAnswers; try { questionnaireAnswers = await openQuestionnaireModal(); } catch (_) { return; } const formData = new FormData(); formData.append("file", file); formData.append("started_when", questionnaireAnswers.started_when); formData.append("possible_triggers", questionnaireAnswers.possible_triggers); formData.append("known_causes", questionnaireAnswers.known_causes); formData.append("symptoms", questionnaireAnswers.symptoms); setLoadingState(true); document.getElementById("loading").style.display = "block"; document.getElementById("result").style.display = "none";
+      fetch("/predict", { method: "POST", body: formData }).then((res) => { if (!res.ok) throw new Error(`HTTP error! Status: ${res.status}`); return res.json(); }).then((data) => { document.getElementById("loading").style.display = "none"; document.getElementById("result").style.display = "block"; setLoadingState(false); if (data.error) throw new Error(data.error); document.getElementById("uploadedImage").src = data.image_path; document.getElementById("uploadedImage").style.display = "block"; document.querySelector("#diseaseName span").innerText = data.disease; const details = { description: data.description || "No description available.", cause: data.cause || "No cause information available.", treatment: data.treatment || "No treatment information available." }; const advice = data.doctor_advice || {}; document.getElementById("resultSummary").innerText = advice.summary || details.description; document.getElementById("resultCause").innerText = advice.possible_cause || details.cause; document.getElementById("visitDoctorText").innerText = advice.when_to_see_doctor || "Consult a dermatologist if symptoms persist or worsen."; renderList("preventionList", advice.prevention_tips, "Keep skin clean and avoid known triggers."); renderList("selfCareList", advice.self_care_tips, details.treatment); renderList("avoidList", advice.what_to_avoid, "Avoid scratching and avoid harsh skin products."); showToast("Analysis complete.", "success"); if (phoneNumber) sendSMS(phoneNumber, data.disease, details); }).catch((error) => { document.getElementById("loading").style.display = "none"; document.getElementById("result").style.display = "none"; setLoadingState(false); showToast(`Error analyzing image: ${error.message}. Please try again.`, "error"); }); }
+    function sendSMS(phone, disease, details) { if (!phone || phone.length < 10) { showToast("Please enter a valid phone number (at least 10 digits).", "error"); return; } fetch("/send_sms", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, disease, description: details.description, cause: details.cause, treatment: details.treatment }) }).then((response) => { if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`); return response.json(); }).then((data) => { if (data.status === "success") showToast(`SMS sent successfully to ${phone}.`, "success"); else showToast(`SMS sending failed: ${data.message || "Unknown error"}`, "error"); }).catch((error) => showToast(`Error sending SMS: ${error.message}`, "error")); }
+    let scene, camera, renderer, particles;
+    function init() { scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 1000); camera.position.z = 50; renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("bgCanvas"), alpha: true }); renderer.setSize(window.innerWidth, window.innerHeight); const g = new THREE.BufferGeometry(); const c = 1000; const a = new Float32Array(c * 3); for (let i = 0; i < c * 3; i++) a[i] = (Math.random() - 0.5) * 200; g.setAttribute("position", new THREE.BufferAttribute(a, 3)); const m = new THREE.PointsMaterial({ size: 0.6, color: "#ffffff", transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending }); particles = new THREE.Points(g, m); scene.add(particles); animate(); }
+    function animate() { requestAnimationFrame(animate); particles.rotation.y += 0.0005; particles.rotation.x += 0.0005; const p = particles.geometry.attributes.position.array; for (let i = 0; i < p.length; i += 3) { p[i] += Math.sin(i * 0.02 + performance.now() * 0.00005) * 0.03; p[i + 1] += Math.cos(i * 0.02 + performance.now() * 0.00005) * 0.03; } particles.geometry.attributes.position.needsUpdate = true; renderer.render(scene, camera); }
+    window.addEventListener("resize", () => { renderer.setSize(window.innerWidth, window.innerHeight); camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); });
+    setupFileUploadEnhancements(); setupQuestionnaireModal(); init();
+  </script>
+</body>
+</html>
